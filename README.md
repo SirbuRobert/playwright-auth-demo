@@ -70,7 +70,10 @@ In CI, `failOnFlakyTests` makes a test that only passes on retry fail the run.
 `.github/workflows/playwright.yml` runs the suite as a 3-way shard matrix
 (`--shard=1/3`, `2/3`, `3/3`), each shard a separate job. Requires these repository
 secrets: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ETHEREAL_USER`,
-`ETHEREAL_PASS`, `SESSION_PASSWORD`.
+`ETHEREAL_PASS`, `SESSION_PASSWORD`. The job is skipped on pull requests from forks, which
+don't receive those secrets. Each shard uploads a blob report; a `merge-reports` job combines
+them into a single HTML report artifact (`playwright-report`). Locally, set `BASE_URL` to point
+the suite at another port or a deployed app (a non-local URL skips the built-in web server).
 
 ## Recording
 

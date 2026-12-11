@@ -1,6 +1,12 @@
 import "dotenv/config";
 import { defineConfig, devices } from "@playwright/test";
 
+const baseURL = process.env.BASE_URL ?? "http://localhost:3000";
+// Only start the app ourselves when testing a local URL
+const { hostname, port: urlPort } = new URL(baseURL);
+const isLocal = ["localhost", "127.0.0.1"].includes(hostname);
+const port = urlPort || "3000";
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
@@ -8,18 +14,21 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // A test that only passes on retry still fails CI, so flakes stay visible
   failOnFlakyTests: !!process.env.CI,
-  reporter: "html",
+  // Shards emit blob reports that CI merges into one HTML report
+  reporter: process.env.CI ? "blob" : "html",
   use: {
-    baseURL: process.env.BASE_URL ?? "http://localhost:3000",
+    baseURL,
     trace: "on-first-retry",
   },
-  webServer: {
-    // Production build in CI: no on-demand compilation racing hydration
-    command: process.env.CI ? "npm run build && npm run start" : "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: isLocal
+    ? {
+        // Production build in CI: no on-demand compilation racing hydration
+        command: process.env.CI ? `npm run build && npm run start -- -p ${port}` : `npm run dev -- -p ${port}`,
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      }
+    : undefined,
   projects: [
     {
       name: "setup",
