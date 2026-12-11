@@ -12,9 +12,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Enter a valid email and a password of at least 8 characters." }, { status: 400 });
   }
 
+  // Same response for new and existing emails so signup can't be used to enumerate accounts.
   const existing = await getUser(email);
   if (existing) {
-    return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
+    await sendEmail(
+      email,
+      "You already have an account",
+      `Someone tried to sign up with this email. If it was you, log in or reset your password: ${appUrl("/reset-password")}`,
+    );
+    return NextResponse.json({ ok: true });
   }
 
   const passwordHash = await hashPassword(password);

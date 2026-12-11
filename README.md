@@ -81,5 +81,5 @@ structure and the parallel-session login setup (`tests/setup/auth.setup.ts`).
 - One shared Ethereal mailbox across all tests works at this scale but wouldn't scale
   cleanly to a much bigger suite — a real per-test inbox provider (MailSlurp, on a paid
   tier) is the better long-term model.
-- The app has no rate limiting on signup/login/reset — fine for a test target, not for
-  anything real.
+- Rate limiting is a simple fixed-window counter in Redis (`lib/rate-limit.ts`); a sliding
+  window (e.g. `@upstash/ratelimit`) would be smoother under bursts.
