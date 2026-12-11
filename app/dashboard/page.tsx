@@ -1,18 +1,18 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { getSessionUser } from "@/lib/session";
 import { LogoutButton } from "./logout-button";
 
 export default async function DashboardPage() {
-  const session = await getSession();
+  const user = await getSessionUser();
 
-  if (!session.email) {
+  if (!user) {
     redirect("/login");
   }
 
   return (
     <main>
       <h1>Dashboard</h1>
-      <p>Logged in as {session.email}.</p>
+      <p>Logged in as {user.email}.</p>
       <LogoutButton />
     </main>
   );

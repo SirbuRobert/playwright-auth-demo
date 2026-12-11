@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import { SharedPage } from "./shared_page";
 
 export class DashboardPage extends SharedPage {
@@ -13,6 +14,7 @@ export class DashboardPage extends SharedPage {
   }
 
   async logout() {
+    await expect(this.logoutButton).toBeEnabled();
     await this.logoutButton.click();
   }
 }

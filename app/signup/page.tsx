@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useHydrated } from "@/app/use-hydrated";
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
@@ -8,6 +9,7 @@ export default function SignupPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const hydrated = useHydrated();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,7 +64,7 @@ export default function SignupPage() {
             required
           />
         </label>
-        <button type="submit" disabled={submitting}>
+        <button type="submit" disabled={!hydrated || submitting}>
           Sign up
         </button>
         {error && <p role="alert">{error}</p>}

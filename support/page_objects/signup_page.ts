@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import { SharedPage } from "./shared_page";
 
 export class SignupPage extends SharedPage {
@@ -12,6 +13,7 @@ export class SignupPage extends SharedPage {
   }
 
   async signUp(email: string, password: string) {
+    await expect(this.submitButton).toBeEnabled();
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
     await this.submitButton.click();

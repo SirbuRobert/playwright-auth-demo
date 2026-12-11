@@ -36,8 +36,8 @@ during development. Ethereal has no such cap.)
 app/                        # Next.js app (signup, login, reset, dashboard) + API routes
 lib/                        # Redis-backed user/token store, password hashing, session, mail
 tests/
-  setup/auth.setup.ts        # logs in once, saves storageState for parallel test projects
-  specs/                      # spec files
+  setup/auth.setup.ts        # logs in once, saves storageState for *.auth.spec.ts
+  specs/                      # spec files (*.auth.spec.ts run logged in)
 support/
   page_objects/               # POM classes + page_manager.ts registry
   fixtures.ts                 # custom `test` export (always import this, not @playwright/test)
@@ -60,16 +60,20 @@ playwright.config.ts
 
 `tests/setup/auth.setup.ts` signs up a throwaway account, verifies it via a real emailed
 link, logs in, and saves the authenticated browser state to `playwright/.auth/user.json`.
-`playwright.config.ts` wires this as a `setup` project that every other project depends
-on, so parallel spec files reuse one already-logged-in session instead of each repeating
-the signup/verify/login flow.
+`playwright.config.ts` wires this as a `setup` project that only the
+`chromium-authenticated` project (`*.auth.spec.ts`) depends on, so specs that need a
+logged-in user reuse one session, while the rest of the suite runs even if that setup fails.
+In CI, `failOnFlakyTests` makes a test that only passes on retry fail the run.
 
 ## CI
 
 `.github/workflows/playwright.yml` runs the suite as a 3-way shard matrix
 (`--shard=1/3`, `2/3`, `3/3`), each shard a separate job. Requires these repository
 secrets: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ETHEREAL_USER`,
-`ETHEREAL_PASS`, `SESSION_PASSWORD`.
+`ETHEREAL_PASS`, `SESSION_PASSWORD`. The job is skipped on pull requests from forks, which
+don't receive those secrets. Each shard uploads a blob report; a `merge-reports` job combines
+them into a single HTML report artifact (`playwright-report`). Locally, set `BASE_URL` to point
+the suite at another port or a deployed app (a non-local URL skips the built-in web server).
 
 ## Recording
 
@@ -81,5 +85,5 @@ structure and the parallel-session login setup (`tests/setup/auth.setup.ts`).
 - One shared Ethereal mailbox across all tests works at this scale but wouldn't scale
   cleanly to a much bigger suite — a real per-test inbox provider (MailSlurp, on a paid
   tier) is the better long-term model.
-- The app has no rate limiting on signup/login/reset — fine for a test target, not for
-  anything real.
+- Rate limiting is a simple fixed-window counter in Redis (`lib/rate-limit.ts`); a sliding
+  window (e.g. `@upstash/ratelimit`) would be smoother under bursts.
