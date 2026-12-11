@@ -4,6 +4,8 @@ export interface User {
   email: string;
   passwordHash: string;
   verified: boolean;
+  // Bumped on password change to invalidate existing sessions
+  sessionVersion?: number;
 }
 
 function userKey(email: string): string {
@@ -29,5 +31,5 @@ export async function markVerified(email: string): Promise<void> {
 export async function setPassword(email: string, passwordHash: string): Promise<void> {
   const user = await getUser(email);
   if (!user) return;
-  await redis().set(userKey(email), { ...user, passwordHash });
+  await redis().set(userKey(email), { ...user, passwordHash, sessionVersion: (user.sessionVersion ?? 0) + 1 });
 }

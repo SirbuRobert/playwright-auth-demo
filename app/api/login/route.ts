@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
 
   const session = await getSession();
   session.email = user.email;
+  session.sessionVersion = user.sessionVersion ?? 0;
   await session.save();
 
   return NextResponse.json({ ok: true });
