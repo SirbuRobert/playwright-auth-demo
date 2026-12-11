@@ -30,7 +30,7 @@ export default function ResetPasswordPage() {
     const res = await fetch("/api/reset/confirm", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, password }),
+      body: JSON.stringify({ email, code, password }),
     });
     const data = await res.json();
 
