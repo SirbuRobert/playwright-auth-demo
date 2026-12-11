@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useHydrated } from "@/app/use-hydrated";
 
 export default function ResetPasswordPage() {
   const [step, setStep] = useState<"request" | "confirm" | "done">("request");
@@ -9,6 +10,7 @@ export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const hydrated = useHydrated();
 
   async function handleRequest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,7 +81,7 @@ export default function ResetPasswordPage() {
               required
             />
           </label>
-          <button type="submit" disabled={submitting}>
+          <button type="submit" disabled={!hydrated || submitting}>
             Reset password
           </button>
           {error && <p role="alert">{error}</p>}
@@ -101,7 +103,7 @@ export default function ResetPasswordPage() {
             required
           />
         </label>
-        <button type="submit" disabled={submitting}>
+        <button type="submit" disabled={!hydrated || submitting}>
           Send code
         </button>
       </form>

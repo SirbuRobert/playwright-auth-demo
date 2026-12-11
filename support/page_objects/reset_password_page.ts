@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import { SharedPage } from "./shared_page";
 
 export class ResetPasswordPage extends SharedPage {
@@ -14,11 +15,13 @@ export class ResetPasswordPage extends SharedPage {
   }
 
   async requestCode(email: string) {
+    await expect(this.sendCodeButton).toBeEnabled();
     await this.emailInput.fill(email);
     await this.sendCodeButton.click();
   }
 
   async confirmReset(code: string, newPassword: string) {
+    await expect(this.resetButton).toBeEnabled();
     await this.codeInput.fill(code);
     await this.newPasswordInput.fill(newPassword);
     await this.resetButton.click();
