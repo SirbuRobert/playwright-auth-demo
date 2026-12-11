@@ -1,8 +1,6 @@
 import { test, expect } from "@/support/fixtures";
 import { createTestEmailAddress, waitForEmailTo, extractUrl, extractCode } from "@/support/api/ethereal";
 
-test.use({ storageState: { cookies: [], origins: [] } });
-
 test("resets a forgotten password using a 6-digit code from a real email", async ({ page, pageManager }) => {
   const email = createTestEmailAddress();
   const password = "Playwright-test-1";

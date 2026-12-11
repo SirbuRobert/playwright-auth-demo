@@ -1,8 +1,6 @@
 import { test, expect } from "@/support/fixtures";
 import { createTestEmailAddress, waitForEmailTo, extractUrl } from "@/support/api/ethereal";
 
-test.use({ storageState: { cookies: [], origins: [] } });
-
 test("redirects to the dashboard after login", async ({ page, pageManager }) => {
   const email = createTestEmailAddress();
   const password = "Playwright-test-1";

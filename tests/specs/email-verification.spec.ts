@@ -1,8 +1,6 @@
 import { test, expect } from "@/support/fixtures";
 import { createTestEmailAddress, waitForEmailTo, extractUrl } from "@/support/api/ethereal";
 
-test.use({ storageState: { cookies: [], origins: [] } });
-
 test("signs up, follows the verification link from a real email, and logs in", async ({ page, pageManager }) => {
   const email = createTestEmailAddress();
   const password = "Playwright-test-1";

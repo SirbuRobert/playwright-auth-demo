@@ -36,8 +36,8 @@ during development. Ethereal has no such cap.)
 app/                        # Next.js app (signup, login, reset, dashboard) + API routes
 lib/                        # Redis-backed user/token store, password hashing, session, mail
 tests/
-  setup/auth.setup.ts        # logs in once, saves storageState for parallel test projects
-  specs/                      # spec files
+  setup/auth.setup.ts        # logs in once, saves storageState for *.auth.spec.ts
+  specs/                      # spec files (*.auth.spec.ts run logged in)
 support/
   page_objects/               # POM classes + page_manager.ts registry
   fixtures.ts                 # custom `test` export (always import this, not @playwright/test)
@@ -60,9 +60,10 @@ playwright.config.ts
 
 `tests/setup/auth.setup.ts` signs up a throwaway account, verifies it via a real emailed
 link, logs in, and saves the authenticated browser state to `playwright/.auth/user.json`.
-`playwright.config.ts` wires this as a `setup` project that every other project depends
-on, so parallel spec files reuse one already-logged-in session instead of each repeating
-the signup/verify/login flow.
+`playwright.config.ts` wires this as a `setup` project that only the
+`chromium-authenticated` project (`*.auth.spec.ts`) depends on, so specs that need a
+logged-in user reuse one session, while the rest of the suite runs even if that setup fails.
+In CI, `failOnFlakyTests` makes a test that only passes on retry fail the run.
 
 ## CI
 

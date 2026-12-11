@@ -6,6 +6,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // A test that only passes on retry still fails CI, so flakes stay visible
+  failOnFlakyTests: !!process.env.CI,
   reporter: "html",
   use: {
     baseURL: process.env.BASE_URL ?? "http://localhost:3000",
@@ -26,6 +28,13 @@ export default defineConfig({
     {
       name: "chromium",
       testMatch: /.*\.spec\.ts/,
+      testIgnore: /.*\.auth\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // Only specs that need the logged-in state wait on the setup project
+      name: "chromium-authenticated",
+      testMatch: /.*\.auth\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         storageState: "playwright/.auth/user.json",

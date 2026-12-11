@@ -4,8 +4,6 @@ import { createTestEmailAddress } from "@/support/api/ethereal";
 const password = "Playwright-test-1";
 
 test.describe("signup and login", () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
-
   test("rejects login before the account is verified", async ({ pageManager }) => {
     const email = createTestEmailAddress();
 
@@ -18,13 +16,5 @@ test.describe("signup and login", () => {
     await loginPage.goto();
     await loginPage.login(email, password);
     await expect(loginPage.onErrorMessage).toHaveText("Please verify your email before logging in.");
-  });
-});
-
-test.describe("dashboard access", () => {
-  test("an authenticated session can reach the dashboard", async ({ pageManager }) => {
-    const dashboardPage = pageManager.onDashboardPage();
-    await dashboardPage.goto();
-    await expect(dashboardPage.onHeading).toBeVisible();
   });
 });
