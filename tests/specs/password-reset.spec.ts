@@ -12,6 +12,7 @@ test("resets a forgotten password using a 6-digit code from a real email", async
 
   const verifyEmail = await waitForEmailTo(email);
   await page.goto(extractUrl(verifyEmail.body));
+  await expect(pageManager.onLoginPage().onVerifiedStatus).toHaveText("Your email is verified. You can log in now.");
 
   const resetPasswordPage = pageManager.onResetPasswordPage();
   await resetPasswordPage.goto();

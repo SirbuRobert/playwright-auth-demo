@@ -24,3 +24,6 @@ Root cause: login is a `fetch` POST that resolves, then the client calls
 enough for that navigation to complete under parallel load; `page.url()` can read the
 pre-navigation value even as the new page is about to render. Fixed by waiting on the
 actual condition (`expect(page).toHaveURL(...)`) instead of a fixed timeout.
+
+The spec was later removed as a duplicate: `tests/specs/email-verification.spec.ts` covers the same
+flow and now asserts the same `/dashboard` URL with `toHaveURL`.

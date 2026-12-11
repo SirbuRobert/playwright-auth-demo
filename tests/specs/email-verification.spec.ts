@@ -18,6 +18,7 @@ test("signs up, follows the verification link from a real email, and logs in", a
   await expect(loginPage.onVerifiedStatus).toHaveText("Your email is verified. You can log in now.");
   await loginPage.login(email, password);
 
+  await expect(page).toHaveURL(/\/dashboard$/);
   const dashboardPage = pageManager.onDashboardPage();
   await expect(dashboardPage.onHeading).toBeVisible();
 });
